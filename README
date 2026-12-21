@@ -41,3 +41,21 @@ pyside6-uic) and then launches the editor. On Wayland sessions the script
 forces QT_QPA_PLATFORM=xcb because Qt cannot create the required OpenGL
 context over EGL; the editor then runs under XWayland. Set
 QT_QPA_PLATFORM yourself to override this.
+
+On Windows use run.bat instead (requires pyside6-rcc and pyside6-uic
+on PATH).
+
+Tests
+-----
+
+A functional test suite drives the real application with QTest:
+
+    QT_QPA_PLATFORM=xcb .venv/bin/python tests/test_editor.py
+
+Platform status
+---------------
+
+Developed and tested on Ubuntu 26.04 (X11/XWayland) with Python 3.14,
+PySide6 6.12.1, PyOpenGL 4.0.0 and NumPy 2.5.5. Windows and macOS have
+not been tested; run.bat and freeze.bat were updated for the new
+dependencies but are unverified.

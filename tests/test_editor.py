@@ -7,6 +7,7 @@
 # Exit code is 0 only if every check passes.
 import io
 import os
+import tempfile
 import sys
 
 SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src')
@@ -41,6 +42,10 @@ mw.load_plugins()
 mw.show()
 
 D = mw.display
+
+TMP = tempfile.mkdtemp(prefix='zoxel_test_')
+def tmp(*parts):
+    return os.path.join(TMP, *parts)
 
 def run_tests():
     # Capture stderr: exceptions inside Qt event overrides are printed
@@ -78,7 +83,7 @@ def run_checks():
     # --- initial framebuffer ---
     img = D.grabFramebuffer()
     check("framebuffer grab", not img.isNull())
-    img.save('/tmp/zoxel_fb_empty.png')
+    img.save(tmp('zoxel_fb_empty.png'))
     # count non-background pixels
     bg = QtGui.QColor("silver")
     n_nonbg = 0
@@ -98,7 +103,7 @@ def run_checks():
     D.refresh()
     QTest.qWait(50); app.processEvents()
     img2 = D.grabFramebuffer()
-    img2.save('/tmp/zoxel_fb_voxel.png')
+    img2.save(tmp('zoxel_fb_voxel.png'))
     check("voxel rendered", not img2.isNull())
 
     # picking: window_to_voxel at same point must hit the voxel
@@ -284,11 +289,11 @@ def run_checks():
     # --- save / load (.zox) ---
     zox = [h for h in mw._file_handlers if h.description.startswith("Zoxel")][0]
     D.voxels.set(2, 2, 2, QtGui.QColor(255, 0, 0))
-    zox.save('/tmp/test.zox')
-    check("zox saved", os.path.exists('/tmp/test.zox'))
+    zox.save(tmp('test.zox'))
+    check("zox saved", os.path.exists(tmp('test.zox')))
     D.clear()
     D.voxels.disable_undo()
-    zox.load('/tmp/test.zox')
+    zox.load(tmp('test.zox'))
     D.voxels.enable_undo()
     D.build_grids(); D.voxels.saved(); D.refresh()
     check("zox load voxel", D.voxels.get(2, 2, 2) != 0)
@@ -296,26 +301,26 @@ def run_checks():
 
     # --- sproxel ---
     spr = [h for h in mw._file_handlers if "Sproxel" in h.description][0]
-    spr.save('/tmp/test.csv')
-    check("csv saved", os.path.exists('/tmp/test.csv'))
+    spr.save(tmp('test.csv'))
+    check("csv saved", os.path.exists(tmp('test.csv')))
     D.clear(); D.voxels.disable_undo()
-    spr.load('/tmp/test.csv')
+    spr.load(tmp('test.csv'))
     D.voxels.enable_undo(); D.refresh()
     check("csv load voxel", D.voxels.get(2, 2, 2) != 0)
 
     # --- obj export ---
     obj = [h for h in mw._file_handlers if "OBJ" in h.description][0]
-    obj.save('/tmp/test.obj')
-    check("obj saved", os.path.exists('/tmp/test.obj'))
-    check("obj has vertices", b"v " in open('/tmp/test.obj','rb').read())
-    check("mtl saved", os.path.exists('/tmp/test.mtl'))
+    obj.save(tmp('test.obj'))
+    check("obj saved", os.path.exists(tmp('test.obj')))
+    check("obj has vertices", b"v " in open(tmp('test.obj'),'rb').read())
+    check("mtl saved", os.path.exists(tmp('test.mtl')))
 
     # --- qubicle ---
     qb = [h for h in mw._file_handlers if "Qubicle" in h.description][0]
-    qb.save('/tmp/test.qb')
-    check("qb saved", os.path.exists('/tmp/test.qb'))
+    qb.save(tmp('test.qb'))
+    check("qb saved", os.path.exists(tmp('test.qb')))
     D.clear(); D.voxels.disable_undo()
-    qb.load('/tmp/test.qb')
+    qb.load(tmp('test.qb'))
     D.voxels.enable_undo(); D.refresh()
     check("qb load voxel", D.voxels.get(2, 2, 2) != 0)
 
@@ -332,7 +337,7 @@ def run_checks():
     D.refresh()
     QTest.qWait(100); app.processEvents()
     img = D.grabFramebuffer()
-    img.save('/tmp/zoxel_fb_final.png')
+    img.save(tmp('zoxel_fb_final.png'))
     check("final framebuffer", not img.isNull())
 
     # ================= regressions: invalid voxel target handling ====
