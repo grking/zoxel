@@ -507,6 +507,10 @@ class GLWidget(QtOpenGLWidgets.QOpenGLWidget):
     # If the background was clicked on rather than a voxel, calculate and return
     # the location on the floor grid.
     def window_to_voxel(self, x, y):
+        # Coordinates outside the widget have no voxel target; reading
+        # pixels out of range would produce garbage IDs.
+        if (x < 0 or y < 0 or x >= self.width() or y >= self.height()):
+            return None, None, None, None
         self._bind_gl()
         # Convert to device pixels and invert the y axis
         dx, dy = self._to_device(x, y)

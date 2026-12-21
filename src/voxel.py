@@ -26,6 +26,7 @@
 
 import math
 import copy
+import numbers
 from undo import Undo, UndoItem
 
 # Default world dimensions (in voxels)
@@ -116,6 +117,10 @@ class VoxelData(object):
                 for _ in range(self.width)]
 
     def is_valid_bounds(self, x, y, z):
+        # Reject anything that cannot index a voxel (None, floats, ...)
+        for c in (x, y, z):
+            if not isinstance(c, numbers.Integral):
+                return False
         return (
             x >= 0 and x < self.width and
             y >= 0 and y < self.height and

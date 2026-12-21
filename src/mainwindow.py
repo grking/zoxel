@@ -304,33 +304,48 @@ class MainWindow(QtWidgets.QMainWindow):
         # Save the image
         image.save(filename, filetype.split()[0])
 
+    # Returns the current tool event target, or None when the pointer was
+    # not over a valid voxel location (background, off-grid, off-widget).
+    def _voxel_target(self):
+        data = self.display.target
+        if data is None or data.world_x is None:
+            return None
+        return data
+
     def on_tool_mouse_click(self):
         tool = self.get_active_tool()
         if not tool:
             return
-        data = self.display.target
+        data = self._voxel_target()
+        if data is None:
+            return
         tool.on_mouse_click(data)
 
     def on_tool_drag_start(self):
         tool = self.get_active_tool()
         if not tool:
             return
-        data = self.display.target
-        tool.on_drag_start(data)
+        # Always dispatched, even without a voxel target: a drag which
+        # started off-grid still needs to be registered so the tool does
+        # not act on a stale start position.
+        tool.on_drag_start(self.display.target)
 
     def on_tool_drag(self):
         tool = self.get_active_tool()
         if not tool:
             return
-        data = self.display.target
+        data = self._voxel_target()
+        if data is None:
+            return
         tool.on_drag(data)
 
     def on_tool_drag_end(self):
         tool = self.get_active_tool()
         if not tool:
             return
-        data = self.display.target
-        tool.on_drag_end(data)
+        # Always dispatched so tools can finish their current operation
+        # regardless of where the button was released.
+        tool.on_drag_end(self.display.target)
 
     # Confirm if user wants to save before doing something drastic.
     # returns True if we should continue
