@@ -15,8 +15,10 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-from PySide import QtCore
-from PySide import QtGui
+from PySide6 import QtCore
+from PySide6 import QtGui
+from PySide6 import QtWidgets
+import sys
 from dialog_about import AboutDialog
 from dialog_resize import ResizeDialog
 from ui_mainwindow import Ui_MainWindow
@@ -25,7 +27,7 @@ import json
 from palette_widget import PaletteWidget
 import os
 
-class MainWindow(QtGui.QMainWindow):
+class MainWindow(QtWidgets.QMainWindow):
 
     def __init__(self, parent=None):
         # Initialise the UI
@@ -45,8 +47,7 @@ class MainWindow(QtGui.QMainWindow):
         self.state = {}
         # Our animation timer
         self._timer = QtCore.QTimer(self)
-        self.connect(self._timer, QtCore.SIGNAL("timeout()"), 
-            self.on_animation_tick)
+        self._timer.timeout.connect(self.on_animation_tick)
         self._anim_speed = 200
         # Load our state if possible
         self.load_state()
@@ -56,9 +57,9 @@ class MainWindow(QtGui.QMainWindow):
             self.ui.glparent.layout().addWidget(voxels)
             self.display = voxels
         except Exception as E:
-            QtGui.QMessageBox.warning(self, "Initialisation Failed",
+            QtWidgets.QMessageBox.warning(self, "Initialisation Failed",
                 str(E))
-            exit(1)
+            sys.exit(1)
         # Load default model dimensions
         width = self.get_setting("default_model_width")
         height = self.get_setting("default_model_height")
@@ -92,7 +93,7 @@ class MainWindow(QtGui.QMainWindow):
         self.ui.action_occlusion.setChecked(value)
         # Connect some signals
         if self.display:
-            self.display.voxels.notify = self.on_data_changed
+            self.display.voxels.notify_changed = self.on_data_changed
             self.display.mouse_click_event.connect(self.on_tool_mouse_click)
             self.display.start_drag_event.connect(self.on_tool_drag_start)
             self.display.end_drag_event.connect(self.on_tool_drag_end)
@@ -112,7 +113,7 @@ class MainWindow(QtGui.QMainWindow):
     @QtCore.Slot()
     def on_action_about_triggered(self):
         dialog = AboutDialog(self)
-        if dialog.exec_():
+        if dialog.exec():
             pass
 
     @QtCore.Slot()
@@ -184,7 +185,7 @@ class MainWindow(QtGui.QMainWindow):
         dialog.ui.width.setValue(self.display.voxels.width)
         dialog.ui.height.setValue(self.display.voxels.height)
         dialog.ui.depth.setValue(self.display.voxels.depth)
-        if dialog.exec_():
+        if dialog.exec():
             width = dialog.ui.width.value()
             height = dialog.ui.height.value()
             depth = dialog.ui.depth.value()
@@ -215,7 +216,7 @@ class MainWindow(QtGui.QMainWindow):
     @QtCore.Slot()
     def on_action_background_triggered(self):
         # Choose a background colour
-        colour = QtGui.QColorDialog.getColor()
+        colour = QtWidgets.QColorDialog.getColor()
         if colour.isValid():
             self.display.background = colour
             colour = (colour.red(), colour.green(), colour.blue())
@@ -277,19 +278,19 @@ class MainWindow(QtGui.QMainWindow):
     @QtCore.Slot()
     def on_action_voxel_colour_triggered(self):
         # Choose a voxel colour
-        colour = QtGui.QColorDialog.getColor()
+        colour = QtWidgets.QColorDialog.getColor()
         if colour.isValid():
             self.colour_palette.colour = colour
 
     @QtCore.Slot()
     def on_action_export_image_triggered(self):
-        png = QtGui.QPixmap.grabWidget(self.display)
+        image = self.display.grabFramebuffer()
         choices = "PNG Image (*.png);;JPEG Image (*.jpg)"
 
         # Grab our default location
         directory = self.get_setting("default_directory")
         # grab a filename
-        filename, filetype = QtGui.QFileDialog.getSaveFileName(self,
+        filename, filetype = QtWidgets.QFileDialog.getSaveFileName(self,
             caption = "Export Image As",
             filter = choices,
             dir = directory)
@@ -300,48 +301,64 @@ class MainWindow(QtGui.QMainWindow):
         directory = os.path.dirname(filename)
         self.set_setting("default_directory", directory)
 
-        # Save the PNG
-        png.save(filename,filetype.split()[0])
+        # Save the image
+        image.save(filename, filetype.split()[0])
+
+    # Returns the current tool event target, or None when the pointer was
+    # not over a valid voxel location (background, off-grid, off-widget).
+    def _voxel_target(self):
+        data = self.display.target
+        if data is None or data.world_x is None:
+            return None
+        return data
 
     def on_tool_mouse_click(self):
         tool = self.get_active_tool()
         if not tool:
             return
-        data = self.display.target
+        data = self._voxel_target()
+        if data is None:
+            return
         tool.on_mouse_click(data)
 
     def on_tool_drag_start(self):
         tool = self.get_active_tool()
         if not tool:
             return
-        data = self.display.target
-        tool.on_drag_start(data)
+        # Always dispatched, even without a voxel target: a drag which
+        # started off-grid still needs to be registered so the tool does
+        # not act on a stale start position.
+        tool.on_drag_start(self.display.target)
 
     def on_tool_drag(self):
         tool = self.get_active_tool()
         if not tool:
             return
-        data = self.display.target
+        data = self._voxel_target()
+        if data is None:
+            return
         tool.on_drag(data)
 
     def on_tool_drag_end(self):
         tool = self.get_active_tool()
         if not tool:
             return
-        data = self.display.target
-        tool.on_drag_end(data)
+        # Always dispatched so tools can finish their current operation
+        # regardless of where the button was released.
+        tool.on_drag_end(self.display.target)
 
     # Confirm if user wants to save before doing something drastic.
     # returns True if we should continue
     def confirm_save(self):
-        responce = QtGui.QMessageBox.question(self,"Save changes?",
+        responce = QtWidgets.QMessageBox.question(self,"Save changes?",
             "Save changes before discarding?",
-            buttons = (QtGui.QMessageBox.Save | QtGui.QMessageBox.Cancel
-            | QtGui.QMessageBox.No))
-        if responce == QtGui.QMessageBox.StandardButton.Save:
+            buttons = (QtWidgets.QMessageBox.StandardButton.Save
+            | QtWidgets.QMessageBox.StandardButton.Cancel
+            | QtWidgets.QMessageBox.StandardButton.No))
+        if responce == QtWidgets.QMessageBox.StandardButton.Save:
             if not self.save():
                 return False
-        elif responce == QtGui.QMessageBox.StandardButton.Cancel:
+        elif responce == QtWidgets.QMessageBox.StandardButton.Cancel:
             return False
         return True
 
@@ -380,9 +397,9 @@ class MainWindow(QtGui.QMainWindow):
             self.settings.setValue("system/state", state)
         except Exception as E:
             # XXX Fail. Never displays because we're on our way out
-            error = QtGui.QErrorMessage(self)
+            error = QtWidgets.QErrorMessage(self)
             error.showMessage(str(E))
-            print str(E)
+            print(E)
 
     # Load our state
     def load_state(self):
@@ -391,7 +408,7 @@ class MainWindow(QtGui.QMainWindow):
             if state:
                 self.state = json.loads(state)
         except Exception as E:
-            error = QtGui.QErrorMessage(self)
+            error = QtWidgets.QErrorMessage(self)
             error.showMessage(str(E))
 
     # Update the window caption to reflect the current state
@@ -434,7 +451,7 @@ class MainWindow(QtGui.QMainWindow):
 
         # Get a filename if we need one
         if newfile or not filename:
-            filename, filetype = QtGui.QFileDialog.getSaveFileName(self,
+            filename, filetype = QtWidgets.QFileDialog.getSaveFileName(self,
                 caption = "Save As",
                 filter = choices,
                 dir = directory,
@@ -459,7 +476,7 @@ class MainWindow(QtGui.QMainWindow):
             handler.save(filename)
             saved = True
         except Exception as Ex:
-            QtGui.QMessageBox.warning(self, "Save Failed",
+            QtWidgets.QMessageBox.warning(self, "Save Failed",
             str(Ex))
 
         # If we saved, clear edited state
@@ -496,7 +513,7 @@ class MainWindow(QtGui.QMainWindow):
         directory = self.get_setting("default_directory")
 
         # Get a filename
-        filename, filetype = QtGui.QFileDialog.getOpenFileName(self,
+        filename, filetype = QtWidgets.QFileDialog.getOpenFileName(self,
                 caption="Open file",
                 filter=choices,
                 dir = directory, 
@@ -524,7 +541,7 @@ class MainWindow(QtGui.QMainWindow):
             self._filename = filename
         except Exception as Ex:
             self.display.voxels.enable_undo()
-            QtGui.QMessageBox.warning(self, "Could not load file",
+            QtWidgets.QMessageBox.warning(self, "Could not load file",
             str(Ex))
 
         self.display.build_grids()

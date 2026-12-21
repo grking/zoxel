@@ -1,0 +1,3 @@
+PySide6==6.12.1
+PyOpenGL==4.0.0
+numpy==2.5.5

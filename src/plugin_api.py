@@ -14,7 +14,7 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
-from PySide import QtGui
+from PySide6 import QtWidgets
 
 class PluginManager(object):
     plugins = []
@@ -23,7 +23,7 @@ class PluginAPI(object):
 
     def __init__(self):
         # All plugins get a reference to our application
-        self.application = QtGui.QApplication.instance()
+        self.application = QtWidgets.QApplication.instance()
         # And our main window
         self.mainwindow = self.application.mainwindow
 
@@ -58,13 +58,13 @@ class PluginAPI(object):
     # Get and set persistent config values. value can be any serialisable type.
     # name should be a hashable type, like a simple string.
     def set_config(self, name, value):
-        self.api.mainwindow.set_setting(name, value)
+        self.mainwindow.set_setting(name, value)
     def get_config(self, name):
-        return self.api.mainwindow.get_setting(name)
-    
+        return self.mainwindow.get_setting(name)
+
     # Display a warning message
     def warning(self, message):
-        QtGui.QMessageBox.warning(self.mainwindow, "Warning", message)
+        QtWidgets.QMessageBox.warning(self.mainwindow, "Warning", message)
 
 # Plugin registration
 # Plugins call this function to register with the system.  A plugin

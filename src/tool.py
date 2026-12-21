@@ -15,7 +15,7 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-from PySide import QtGui
+from PySide6 import QtGui
 
 # Enumeration type
 def enum(*sequential, **named):
@@ -168,7 +168,7 @@ class Tool(object):
         self.api = api
         # Create default action
         self.action = QtGui.QAction(
-            QtGui.QPixmap(":/gfx/icons/wrench.png"),
+            QtGui.QIcon(QtGui.QPixmap(":/images/gfx/icons/wrench.png")),
             "A Tool", None)
         self.action.setStatusTip("Unknown Tool")
 

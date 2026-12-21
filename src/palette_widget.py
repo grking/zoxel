@@ -14,10 +14,10 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
-from PySide import QtCore, QtGui
-from PySide.QtCore import QRect, QPoint
+from PySide6 import QtCore, QtGui, QtWidgets
+from PySide6.QtCore import QRect, QPoint
 
-class PaletteWidget(QtGui.QWidget):
+class PaletteWidget(QtWidgets.QWidget):
 
     # Colour changed signal
     changed = QtCore.Signal()
@@ -60,6 +60,10 @@ class PaletteWidget(QtGui.QWidget):
     # Render our palette to an image
     def _draw_palette(self):
 
+        if self.width() < 1 or self.height() < 1:
+            self._image = QtGui.QImage()
+            return
+
         # Create an image with a white background
         self._image = QtGui.QImage(QtCore.QSize(self.width(), self.height()),
             QtGui.QImage.Format.Format_RGB32)
@@ -68,12 +72,12 @@ class PaletteWidget(QtGui.QWidget):
         # Draw on our image with no pen
         qp = QtGui.QPainter()
         qp.begin(self._image)
-        qp.setPen(QtCore.Qt.NoPen)
+        qp.setPen(QtCore.Qt.PenStyle.NoPen)
 
         # Render hues
         rect = self._hue_rect
-        for x in xrange(rect.x(), rect.x()+rect.width()):
-            for y in xrange(rect.y(), rect.y()+rect.height(), 8):
+        for x in range(rect.x(), rect.x()+rect.width()):
+            for y in range(rect.y(), rect.y()+rect.height(), 8):
                 h = float(y)/rect.height()
                 s = 1.0
                 v = 1.0
@@ -83,18 +87,21 @@ class PaletteWidget(QtGui.QWidget):
 
         # Render hue selection marker
         qp.setBrush(QtGui.QColor.fromRgb(0xff, 0xff, 0xff))
-        qp.drawRect(rect.x(), self._hue * rect.height(),
+        qp.drawRect(rect.x(), int(self._hue * rect.height()),
             rect.width(), 2)
 
         # Render shades
         rect = self._shades_rect
         width = float(rect.width())
         steps = int(round(width / 8.0))
+        if steps < 1:
+            qp.end()
+            return
         step_size = width / steps
         x = rect.x()
         while x < rect.width()+rect.x():
             w = int(round(step_size))
-            for y in xrange(rect.y(), rect.y()+rect.height(), 8):
+            for y in range(rect.y(), rect.y()+rect.height(), 8):
                 h = self._hue
                 s = 1-float(y)/rect.height()
                 v = float(x)/rect.width()
@@ -109,8 +116,8 @@ class PaletteWidget(QtGui.QWidget):
 
         # Render colour selection marker
         qp.setBrush(QtGui.QColor.fromRgb(0xff, 0xff, 0xff))
-        qp.drawRect(rect.x(), (1-self._saturation)*rect.height(), rect.width(), 1)
-        qp.drawRect(self._value*rect.width(), rect.y(), 1, rect.height())
+        qp.drawRect(rect.x(), int((1-self._saturation)*rect.height()), rect.width(), 1)
+        qp.drawRect(int(self._value*rect.width()), rect.y(), 1, rect.height())
 
         qp.end()
 
@@ -122,8 +129,8 @@ class PaletteWidget(QtGui.QWidget):
         qp.end()
 
     def mousePressEvent(self, event):
-        mouse = QPoint(event.pos())
-        if event.buttons() & QtCore.Qt.LeftButton:
+        mouse = event.position().toPoint()
+        if event.buttons() & QtCore.Qt.MouseButton.LeftButton:
             # Click on hues?
             if self._hue_rect.contains(mouse.x(), mouse.y()):
                 y = mouse.y()
@@ -141,7 +148,7 @@ class PaletteWidget(QtGui.QWidget):
                 self.colour = c
 
     def mouseMoveEvent(self, event):
-        if event.buttons() & QtCore.Qt.LeftButton:
+        if event.buttons() & QtCore.Qt.MouseButton.LeftButton:
             self.mousePressEvent(event)
 
     def resizeEvent(self, event):
