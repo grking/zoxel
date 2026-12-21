@@ -1,12 +1,19 @@
-#!/bin/bash
-pyside-rcc -o src/resources_rc.py src/resources.qrc
-src=.
-for file in $( find $src -name "*.ui")
-do
-  out=`basename $file .ui`
-  outdir=`dirname $file`
-  pyside-uic $file -o ${outdir}/ui_${out}.py
-done
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")"
+source .venv/bin/activate
+
+# QOpenGLWidget needs an X11 GLX context; EGL/Wayland fails to create one.
+export QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-xcb}"
+
+pyside6-rcc src/resources.qrc -o src/resources_rc.py
+
+while IFS= read -r -d '' file; do
+    out="$(basename "$file" .ui)"
+    outdir="$(dirname "$file")"
+    pyside6-uic "$file" -o "${outdir}/ui_${out}.py"
+done < <(find src -name "*.ui" -print0)
 
 cd src
-python zoxel.py
+exec python zoxel.py

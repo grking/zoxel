@@ -14,7 +14,7 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
-from PySide import QtGui
+from PySide6 import QtGui
 from tool import Tool
 from plugin_api import register_plugin
 
@@ -24,7 +24,7 @@ class EraseTool(Tool):
         super(EraseTool, self).__init__(api)
         # Create our action / icon
         self.action = QtGui.QAction(
-            QtGui.QPixmap(":/images/gfx/icons/shovel.png"),
+            QtGui.QIcon(QtGui.QPixmap(":/images/gfx/icons/shovel.png")),
             "Erase", None)
         self.action.setStatusTip("Erase voxels")
         self.action.setCheckable(True)

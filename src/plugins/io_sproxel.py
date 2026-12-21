@@ -42,10 +42,10 @@ class SproxelFile(object):
         f.write("%i,%i,%i\n" % (voxels.width, voxels.height, voxels.depth))
 
         # Then we save from the top of the model
-        for y in xrange(voxels.height-1, -1, -1):
-            for z in xrange(voxels.depth-1, -1, -1):
+        for y in range(voxels.height-1, -1, -1):
+            for z in range(voxels.depth-1, -1, -1):
                 line = []
-                for x in xrange(voxels.width):
+                for x in range(voxels.width):
                     voxel = voxels.get(x, y, z)
                     if voxel == 0:
                         line.append("#00000000")
@@ -73,10 +73,10 @@ class SproxelFile(object):
         z = int(z)
         voxels.resize(x, y, z)
         # Parse the file
-        for fy in xrange(y-1,-1,-1):
-            for fz in xrange(z-1,-1,-1):
+        for fy in range(y-1,-1,-1):
+            for fz in range(z-1,-1,-1):
                 line = f.readline().strip().split(",")
-                for fx in xrange(0, x):
+                for fx in range(0, x):
                     if line[fx] == "#00000000":
                         continue
                     colour = line[fx][1:]

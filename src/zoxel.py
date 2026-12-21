@@ -16,12 +16,23 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import sys
-from PySide import QtGui
+from PySide6 import QtGui, QtWidgets
 from mainwindow import MainWindow
+import resources_rc
 
 def main():
+    # The renderer uses the fixed-function pipeline, so we need a
+    # compatibility profile context. Must be set before the QApplication
+    # (and therefore any GL context) is created.
+    glformat = QtGui.QSurfaceFormat()
+    glformat.setDepthBufferSize(24)
+    glformat.setVersion(2, 1)
+    glformat.setProfile(
+        QtGui.QSurfaceFormat.OpenGLContextProfile.CompatibilityProfile)
+    QtGui.QSurfaceFormat.setDefaultFormat(glformat)
+
     # create application
-    app = QtGui.QApplication(sys.argv)
+    app = QtWidgets.QApplication(sys.argv)
 
     # create mainWindow
     mainwindow = MainWindow()
@@ -34,7 +45,7 @@ def main():
     mainwindow.load_plugins()
 
     # run main loop
-    sys.exit(app.exec_())
+    sys.exit(app.exec())
 
 # call main function
 if __name__ == '__main__':

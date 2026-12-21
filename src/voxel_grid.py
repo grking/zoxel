@@ -16,7 +16,7 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import array
-from PySide import QtGui
+from PySide6 import QtGui
 from OpenGL.GL import *
 #from OpenGL.GLU import gluUnProject, gluProject
 
@@ -106,17 +106,17 @@ class GridPlane(object):
 
     def update_vertices(self):
         self._vertices = self._methods_get_plane_vertices[self._plane]()
-        self._vertices_array = array.array("f", self._vertices).tostring()
+        self._vertices_array = array.array("f", self._vertices).tobytes()
         self._num_vertices = len(self._vertices)//3
 
     def _get_grid_vertices_x_plane(self):
         vertices = []
         height = self._voxels.height
         depth = self._voxels.depth
-        for y in xrange(height+1):
+        for y in range(height+1):
             vertices += self._voxels.voxel_to_world( self.offset,      y,     0 )
             vertices += self._voxels.voxel_to_world( self.offset,      y, depth )
-        for z in xrange(depth+1):
+        for z in range(depth+1):
             vertices += self._voxels.voxel_to_world( self.offset,      0,     z )
             vertices += self._voxels.voxel_to_world( self.offset, height,     z )
         return vertices
@@ -125,10 +125,10 @@ class GridPlane(object):
         vertices = []
         width = self._voxels.width
         depth = self._voxels.depth
-        for z in xrange(depth+1):
+        for z in range(depth+1):
             vertices += self._voxels.voxel_to_world(     0, self.offset, z )
             vertices += self._voxels.voxel_to_world( width, self.offset, z )
-        for x in xrange(width+1):
+        for x in range(width+1):
             vertices += self._voxels.voxel_to_world( x, self.offset, 0     )
             vertices += self._voxels.voxel_to_world( x, self.offset, depth )
         return vertices
@@ -137,10 +137,10 @@ class GridPlane(object):
         vertices = []
         width = self._voxels.width
         height = self._voxels.height
-        for x in xrange(width+1):
+        for x in range(width+1):
             vertices += self._voxels.voxel_to_world( x,      0, self.offset )
             vertices += self._voxels.voxel_to_world( x, height, self.offset )
-        for y in xrange(height+1):
+        for y in range(height+1):
             vertices += self._voxels.voxel_to_world(     0, y, self.offset )
             vertices += self._voxels.voxel_to_world( width, y, self.offset )
         return vertices
@@ -173,7 +173,7 @@ class VoxelGrid(object):
             return None
 
     def update_grid_plane(self, voxels):
-        for plane in self._planes.itervalues():
+        for plane in self._planes.values():
             plane.voxels = voxels
             if plane.plane == GridPlanes.Z:
                 plane.offset = voxels.depth
@@ -185,7 +185,7 @@ class VoxelGrid(object):
         glDisable(GL_LIGHTING)
         glDisable(GL_TEXTURE_2D)
 
-        for grid in self._planes.itervalues():
+        for grid in self._planes.values():
             if( not grid.visible ):
                 continue
 
@@ -212,7 +212,7 @@ class VoxelGrid(object):
         glEnable(GL_TEXTURE_2D)
 
     def scale_offsets(self, width_scale = None, height_scale = None, depth_scale = None ):
-        for grid in self._planes.itervalues():
+        for grid in self._planes.values():
             if( grid.plane == GridPlanes.X and width_scale ):
                 grid.offset = int(round(grid.offset * width_scale))
             elif( grid.plane == GridPlanes.Y and height_scale ):

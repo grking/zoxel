@@ -68,7 +68,7 @@ class ObjFile(object):
 
         # Export faces
         faces = (len(vertices)//(3*3))//2
-        for i in xrange(faces):
+        for i in range(faces):
             n = 1+(i * 6)
             r = colours[(i*18)]
             g = colours[(i*18)+1]

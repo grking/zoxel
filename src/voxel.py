@@ -111,9 +111,9 @@ class VoxelData(object):
 
     # Return an empty voxel space
     def blank_data(self):
-        return [[[0 for _ in xrange(self.depth)]
-            for _ in xrange(self.height)]
-                for _ in xrange(self.width)]
+        return [[[0 for _ in range(self.depth)]
+            for _ in range(self.height)]
+                for _ in range(self.width)]
 
     def is_valid_bounds(self, x, y, z):
         return (
@@ -572,34 +572,34 @@ class VoxelData(object):
     def get_grid_vertices(self):
         grid = []
         #builds the Y_plane
-        for z in xrange(self.depth+1):
+        for z in range(self.depth+1):
             gx, gy, gz = self.voxel_to_world(0, 0, z)
             grid += (gx, gy, gz)
             gx, gy, gz = self.voxel_to_world(self.width, 0, z)
             grid += (gx, gy, gz)
-        for x in xrange(self.width+1):
+        for x in range(self.width+1):
             gx, gy, gz = self.voxel_to_world(x, 0, 0)
             grid += (gx, gy, gz)
             gx, gy, gz = self.voxel_to_world(x, 0, self.depth)
             grid += (gx, gy, gz)
         #builds the Z_plane
-        for x in xrange(self.width+1):
+        for x in range(self.width+1):
             gx, gy, gz = self.voxel_to_world(x, 0, self.depth)
             grid += (gx, gy, gz)
             gx, gy, gz = self.voxel_to_world(x, self.height, self.depth)
             grid += (gx, gy, gz)
-        for y in xrange(self.height+1):
+        for y in range(self.height+1):
             gx, gy, gz = self.voxel_to_world(0, y, self.depth)
             grid += (gx, gy, gz)
             gx, gy, gz = self.voxel_to_world(self.width, y, self.depth)
             grid += (gx, gy, gz)
         #builds the X_plane
-        for y in xrange(self.height+1):
+        for y in range(self.height+1):
             gx, gy, gz = self.voxel_to_world(0, y, 0)
             grid += (gx, gy, gz)
             gx, gy, gz = self.voxel_to_world(0, y, self.depth)
             grid += (gx, gy, gz)
-        for z in xrange(self.depth+1):
+        for z in range(self.depth+1):
             gx, gy, gz = self.voxel_to_world(0, 0, z)
             grid += (gx, gy, gz)
             gx, gy, gz = self.voxel_to_world(0, self.height, z)
@@ -674,9 +674,9 @@ class VoxelData(object):
             width, height, depth = cwidth, cheight, cdepth
         for i, frame in enumerate(self._frames):
             # Create new data structure of the required size
-            data = [[[0 for _ in xrange(depth)]
-                for _ in xrange(height)]
-                    for _ in xrange(width)]
+            data = [[[0 for _ in range(depth)]
+                for _ in range(height)]
+                    for _ in range(width)]
             # Adjust ranges
             movewidth = min(width, cwidth)
             moveheight = min(height, cheight)
@@ -686,9 +686,9 @@ class VoxelData(object):
             dy = (0-my)+shift
             dz = (0-mz)+shift
             # Copy data over at new location
-            for x in xrange(mx, mx+movewidth):
-                for y in xrange(my, my+moveheight):
-                    for z in xrange(mz, mz+movedepth):
+            for x in range(mx, mx+movewidth):
+                for y in range(my, my+moveheight):
+                    for z in range(mz, mz+movedepth):
                         data[x+dx][y+dy][z+dz] = frame[x][y][z]
             self._frames[i] = data
         self._data = self._frames[self._current_frame]
@@ -721,14 +721,14 @@ class VoxelData(object):
         for i, frame in enumerate(self._frames):
                     
             # Create new temporary data structure
-            data = [[[0 for _ in xrange(depth)]
-                for _ in xrange(height)]
-                    for _ in xrange(width)]
+            data = [[[0 for _ in range(depth)]
+                for _ in range(height)]
+                    for _ in range(width)]
             
             # Copy data over at new location
-            for tx in xrange(0, self.width):
-                for ty in xrange(0, self.height):
-                    for tz in xrange(0, self.depth):
+            for tx in range(0, self.width):
+                for ty in range(0, self.height):
+                    for tz in range(0, self.depth):
                         if axis == self.Y_AXIS:
                             dx = (-tz)-1
                             dy = ty
@@ -765,13 +765,13 @@ class VoxelData(object):
             (-x, -y, -z), (x, y, z)))
         
         # Create new temporary data structure
-        data = [[[0 for _ in xrange(self.depth)]
-            for _ in xrange(self.height)]
-                for _ in xrange(self.width)]
+        data = [[[0 for _ in range(self.depth)]
+            for _ in range(self.height)]
+                for _ in range(self.width)]
         # Copy data over at new location
-        for tx in xrange(0, self.width):
-            for ty in xrange(0, self.height):
-                for tz in xrange(0, self.depth):
+        for tx in range(0, self.width):
+            for ty in range(0, self.height):
+                for tz in range(0, self.depth):
                     dx = (tx+x) % self.width
                     dy = (ty+y) % self.height
                     dz = (tz+z) % self.depth

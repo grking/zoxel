@@ -15,3 +15,29 @@ GNU General Public License for more details.
 
 You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+Requirements
+------------
+
+- Python 3 (developed/tested on 3.14)
+- PySide6 (Qt 6)
+- PyOpenGL
+- NumPy
+- An OpenGL driver offering a compatibility profile context
+  (the renderer uses fixed-function OpenGL)
+
+Install the Python dependencies into a virtualenv:
+
+    python3 -m venv .venv
+    .venv/bin/pip install -r requirements.txt
+
+Running
+-------
+
+    ./run
+
+The script regenerates the Qt resource/UI bindings (pyside6-rcc and
+pyside6-uic) and then launches the editor. On Wayland sessions the script
+forces QT_QPA_PLATFORM=xcb because Qt cannot create the required OpenGL
+context over EGL; the editor then runs under XWayland. Set
+QT_QPA_PLATFORM yourself to override this.

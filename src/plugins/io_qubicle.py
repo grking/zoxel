@@ -70,9 +70,9 @@ class QubicleFile(object):
         
         # Model name length
         name = "Model"
-        f.write(str(chr(len(name))))
+        f.write(bytes([len(name)]))
         # Model name
-        f.write(name)
+        f.write(name.encode("ascii"))
         
         # X, Y, Z dimensions
         self.uint32(f, voxels.width)
@@ -85,9 +85,9 @@ class QubicleFile(object):
         self.uint32(f, 0)
 
         # Data
-        for z in xrange(voxels.depth):
-            for y in xrange(voxels.height):
-                for x in xrange(voxels.width):
+        for z in range(voxels.depth):
+            for y in range(voxels.height):
+                for x in range(voxels.width):
                     vox = voxels.get(x, y, z)
                     alpha = 0xff
                     if not vox:
@@ -136,10 +136,13 @@ class QubicleFile(object):
         max_height = 0
         max_depth = 0
         
-        for i in xrange(matrix_count):
+        for i in range(matrix_count):
         
             # Name length
-            namelen = int(ord(f.read(1)))
+            namelen_raw = f.read(1)
+            if len(namelen_raw) < 1:
+                raise Exception("Unexpected end of file")
+            namelen = namelen_raw[0]
             name = f.read(namelen)
         
             # X, Y, Z dimensions
@@ -166,9 +169,9 @@ class QubicleFile(object):
             dz = self.uint32(f)
     
             # Data
-            for z in xrange(depth):
-                for y in xrange(height):
-                    for x in xrange(width):
+            for z in range(depth):
+                for y in range(height):
+                    for x in range(width):
                         vox = self.uint32(f)
                         vox = (vox & 0x00ffffff)
                         if vox:

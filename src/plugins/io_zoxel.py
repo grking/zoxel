@@ -46,7 +46,7 @@ class ZoxelFile(object):
         data = {'version': version, 'frames': voxels.get_frame_count(),
                 "creator": "Zoxel Version "+ZOXEL_VERSION}
         
-        for f in xrange(voxels.get_frame_count()):
+        for f in range(voxels.get_frame_count()):
             frame = []
             voxels.select_frame(f)
             for y in range(voxels.height):
@@ -114,7 +114,7 @@ class ZoxelFile(object):
             voxels.resize(maxX+1, maxY+1, maxZ+1)
         
         # Read the voxel data
-        for f in xrange(frames):
+        for f in range(frames):
             frame = data['frame{0}'.format(f+1)]
             for x, y, z, v in frame:
                 voxels.set(x, y, z, v)
